@@ -40,20 +40,20 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: 3. Configurar Android SDK e aceitar licenças
-        uses: android-actions/setup-android@v3
-
-      - name: 4. Aceitar licenças do Android SDK (incluindo API 37)
+      - name: 3. Aceitar licenças do Android SDK (pré-instalado no ubuntu-latest)
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          SDKMANAGER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
+          echo "Usando sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0" || true
 
-      - name: 5. Configurar Gradle 9.3.1 com cache otimizado
+      - name: 4. Configurar Gradle 9.3.1 com cache otimizado
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
           cache-read-only: false
 
-      - name: 6. Preparar ambiente (.env e debug.keystore)
+      - name: 5. Preparar ambiente (.env e debug.keystore)
         run: |
           # Garante que o arquivo .env exista para o Secrets Gradle Plugin
           if [ ! -f ".env" ] && [ -f ".env.example" ]; then
@@ -74,7 +74,7 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: 7. Configurar keystore de Release (se selecionado)
+      - name: 6. Configurar keystore de Release (se selecionado)
         if: ${{ inputs.build_type == 'release' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -86,7 +86,7 @@ jobs:
             exit 1
           fi
 
-      - name: 8. Compilar e gerar o APK
+      - name: 7. Compilar e gerar o APK
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -105,7 +105,7 @@ jobs:
             $GRADLE_CMD :app:assembleDebug --no-daemon --stacktrace
           fi
 
-      - name: 9. Publicar APK como artefato para download
+      - name: 8. Publicar APK como artefato para download
         uses: actions/upload-artifact@v4
         with:
           name: A-Melhor-Biblia-${{ inputs.build_type || 'debug' }}-apk
