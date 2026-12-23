@@ -1,0 +1,114 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Tipo de build do APK'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+
+# Cancela execuções antigas em andamento no mesmo branch para economizar tempo
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Compilar e Gerar APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: 1. Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Java 21 LTS (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: 3. Configurar Android SDK e aceitar licenças
+        uses: android-actions/setup-android@v3
+
+      - name: 4. Aceitar licenças do Android SDK (incluindo API 37)
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: 5. Configurar Gradle 9.3.1 com cache otimizado
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+          cache-read-only: false
+
+      - name: 6. Preparar ambiente (.env e debug.keystore)
+        run: |
+          # Garante que o arquivo .env exista para o Secrets Gradle Plugin
+          if [ ! -f ".env" ] && [ -f ".env.example" ]; then
+            cp .env.example .env
+          fi
+
+          # Gera o debug.keystore exigido por debugConfig caso não esteja no repositório
+          if [ ! -f "debug.keystore" ]; then
+            keytool -genkeypair \
+              -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: 7. Configurar keystore de Release (se selecionado)
+        if: ${{ inputs.build_type == 'release' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
+          else
+            echo "::error::Para build release, configure os secrets KEYSTORE_BASE64, STORE_PASSWORD e KEY_PASSWORD no repositório."
+            exit 1
+          fi
+
+      - name: 8. Compilar e gerar o APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            GRADLE_CMD="./gradlew"
+          else
+            GRADLE_CMD="gradle"
+          fi
+
+          if [ "${{ inputs.build_type }}" = "release" ]; then
+            $GRADLE_CMD :app:assembleRelease --no-daemon --stacktrace
+          else
+            $GRADLE_CMD :app:assembleDebug --no-daemon --stacktrace
+          fi
+
+      - name: 9. Publicar APK como artefato para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: A-Melhor-Biblia-${{ inputs.build_type || 'debug' }}-apk
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 30

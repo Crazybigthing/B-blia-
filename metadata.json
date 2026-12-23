@@ -1,0 +1,6 @@
+{
+  "name": "A Melhor Bíblia",
+  "description": "Bíblia 100% offline com versículo diário, áudio, planos personalizados, 12 temas pastel, pesquisa com contagem de ocorrências, 70 quizzes diários, prova semanal aos domingos, livros extra-bíblicos, vertentes cristãs e mistérios bíblicos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

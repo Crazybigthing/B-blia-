@@ -1,0 +1,85 @@
+package com.example.data.bible
+
+data class BibleBookMeta(
+    val index: Int,
+    val abbrev: String,
+    val name: String,
+    val testament: String, // "AT" or "NT"
+    val category: String,
+    val totalChapters: Int
+)
+
+object BibleBooksCatalog {
+    val books: List<BibleBookMeta> = listOf(
+        // Antigo Testamento (39)
+        BibleBookMeta(0, "gn", "Gênesis", "AT", "Pentateuco", 50),
+        BibleBookMeta(1, "ex", "Êxodo", "AT", "Pentateuco", 40),
+        BibleBookMeta(2, "lv", "Levítico", "AT", "Pentateuco", 27),
+        BibleBookMeta(3, "nm", "Números", "AT", "Pentateuco", 36),
+        BibleBookMeta(4, "dt", "Deuteronômio", "AT", "Pentateuco", 34),
+        BibleBookMeta(5, "js", "Josué", "AT", "Históricos", 24),
+        BibleBookMeta(6, "jz", "Juízes", "AT", "Históricos", 21),
+        BibleBookMeta(7, "rt", "Rute", "AT", "Históricos", 4),
+        BibleBookMeta(8, "1sm", "1 Samuel", "AT", "Históricos", 31),
+        BibleBookMeta(9, "2sm", "2 Samuel", "AT", "Históricos", 24),
+        BibleBookMeta(10, "1rs", "1 Reis", "AT", "Históricos", 22),
+        BibleBookMeta(11, "2rs", "2 Reis", "AT", "Históricos", 25),
+        BibleBookMeta(12, "1cr", "1 Crônicas", "AT", "Históricos", 29),
+        BibleBookMeta(13, "2cr", "2 Crônicas", "AT", "Históricos", 36),
+        BibleBookMeta(14, "ed", "Esdras", "AT", "Históricos", 10),
+        BibleBookMeta(15, "ne", "Neemias", "AT", "Históricos", 13),
+        BibleBookMeta(16, "et", "Ester", "AT", "Históricos", 10),
+        BibleBookMeta(17, "jo", "Jó", "AT", "Poéticos", 42),
+        BibleBookMeta(18, "sl", "Salmos", "AT", "Poéticos", 150),
+        BibleBookMeta(19, "pv", "Provérbios", "AT", "Poéticos", 31),
+        BibleBookMeta(20, "ec", "Eclesiastes", "AT", "Poéticos", 12),
+        BibleBookMeta(21, "ct", "Cânticos", "AT", "Poéticos", 8),
+        BibleBookMeta(22, "is", "Isaías", "AT", "Profetas Maiores", 66),
+        BibleBookMeta(23, "jr", "Jeremias", "AT", "Profetas Maiores", 52),
+        BibleBookMeta(24, "lm", "Lamentações", "AT", "Profetas Maiores", 5),
+        BibleBookMeta(25, "ez", "Ezequiel", "AT", "Profetas Maiores", 48),
+        BibleBookMeta(26, "dn", "Daniel", "AT", "Profetas Maiores", 12),
+        BibleBookMeta(27, "os", "Oséias", "AT", "Profetas Menores", 14),
+        BibleBookMeta(28, "jl", "Joel", "AT", "Profetas Menores", 3),
+        BibleBookMeta(29, "am", "Amós", "AT", "Profetas Menores", 9),
+        BibleBookMeta(30, "ob", "Obadias", "AT", "Profetas Menores", 1),
+        BibleBookMeta(31, "jn", "Jonas", "AT", "Profetas Menores", 4),
+        BibleBookMeta(32, "mq", "Miquéias", "AT", "Profetas Menores", 7),
+        BibleBookMeta(33, "na", "Naum", "AT", "Profetas Menores", 3),
+        BibleBookMeta(34, "hc", "Habacuque", "AT", "Profetas Menores", 3),
+        BibleBookMeta(35, "sf", "Sofonias", "AT", "Profetas Menores", 3),
+        BibleBookMeta(36, "ag", "Ageu", "AT", "Profetas Menores", 2),
+        BibleBookMeta(37, "zc", "Zacarias", "AT", "Profetas Menores", 14),
+        BibleBookMeta(38, "ml", "Malaquias", "AT", "Profetas Menores", 4),
+        // Novo Testamento (27)
+        BibleBookMeta(39, "mt", "Mateus", "NT", "Evangelhos", 28),
+        BibleBookMeta(40, "mc", "Marcos", "NT", "Evangelhos", 16),
+        BibleBookMeta(41, "lc", "Lucas", "NT", "Evangelhos", 24),
+        BibleBookMeta(42, "joao", "João", "NT", "Evangelhos", 21),
+        BibleBookMeta(43, "at", "Atos", "NT", "Histórico NT", 28),
+        BibleBookMeta(44, "rm", "Romanos", "NT", "Cartas Paulinas", 16),
+        BibleBookMeta(45, "1co", "1 Coríntios", "NT", "Cartas Paulinas", 16),
+        BibleBookMeta(46, "2co", "2 Coríntios", "NT", "Cartas Paulinas", 13),
+        BibleBookMeta(47, "gl", "Gálatas", "NT", "Cartas Paulinas", 6),
+        BibleBookMeta(48, "ef", "Efésios", "NT", "Cartas Paulinas", 6),
+        BibleBookMeta(49, "fp", "Filipenses", "NT", "Cartas Paulinas", 4),
+        BibleBookMeta(50, "cl", "Colossenses", "NT", "Cartas Paulinas", 4),
+        BibleBookMeta(51, "1ts", "1 Tessalonicenses", "NT", "Cartas Paulinas", 5),
+        BibleBookMeta(52, "2ts", "2 Tessalonicenses", "NT", "Cartas Paulinas", 3),
+        BibleBookMeta(53, "1tm", "1 Timóteo", "NT", "Cartas Paulinas", 6),
+        BibleBookMeta(54, "2tm", "2 Timóteo", "NT", "Cartas Paulinas", 4),
+        BibleBookMeta(55, "tt", "Tito", "NT", "Cartas Paulinas", 3),
+        BibleBookMeta(56, "fm", "Filemom", "NT", "Cartas Paulinas", 1),
+        BibleBookMeta(57, "hb", "Hebreus", "NT", "Cartas Gerais", 13),
+        BibleBookMeta(58, "tg", "Tiago", "NT", "Cartas Gerais", 5),
+        BibleBookMeta(59, "1pe", "1 Pedro", "NT", "Cartas Gerais", 5),
+        BibleBookMeta(60, "2pe", "2 Pedro", "NT", "Cartas Gerais", 3),
+        BibleBookMeta(61, "1jo", "1 João", "NT", "Cartas Gerais", 5),
+        BibleBookMeta(62, "2jo", "2 João", "NT", "Cartas Gerais", 1),
+        BibleBookMeta(63, "3jo", "3 João", "NT", "Cartas Gerais", 1),
+        BibleBookMeta(64, "jd", "Judas", "NT", "Cartas Gerais", 1),
+        BibleBookMeta(65, "ap", "Apocalipse", "NT", "Profético", 22)
+    )
+
+    fun byIndex(index: Int): BibleBookMeta = books.getOrElse(index) { books.first() }
+}
