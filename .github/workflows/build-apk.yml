@@ -16,7 +16,6 @@ on:
           - debug
           - release
 
-# Cancela execuções antigas em andamento no mesmo branch para economizar tempo
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -55,12 +54,10 @@ jobs:
 
       - name: 5. Preparar ambiente (.env e debug.keystore)
         run: |
-          # Garante que o arquivo .env exista para o Secrets Gradle Plugin
           if [ ! -f ".env" ] && [ -f ".env.example" ]; then
             cp .env.example .env
           fi
 
-          # Gera o debug.keystore exigido por debugConfig caso não esteja no repositório
           if [ ! -f "debug.keystore" ]; then
             keytool -genkeypair \
               -v \
