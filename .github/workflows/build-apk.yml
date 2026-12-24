@@ -58,6 +58,11 @@ jobs:
             cp .env.example .env
           fi
 
+          # Atualiza automaticamente a URL da Política de Privacidade com o endereço exato do GitHub Pages deste repositório
+          PAGES_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/privacy-policy.html"
+          sed -i "s|<string name=\"privacy_policy_url\">.*</string>|<string name=\"privacy_policy_url\">${PAGES_URL}</string>|" app/src/main/res/values/strings.xml
+          echo "URL da Política de Privacidade configurada no APK: ${PAGES_URL}"
+
           if [ ! -f "debug.keystore" ]; then
             keytool -genkeypair \
               -v \

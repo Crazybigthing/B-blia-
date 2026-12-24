@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">A Melhor Bíblia</string>
-    <!-- Substitua pelo link público da sua Política de Privacidade (ex.: GitHub Pages de /docs/privacy-policy.html) antes de publicar no Google Play Console -->
-    <string name="privacy_policy_url">https://cucurucucuru801.github.io/a-melhor-biblia/privacy-policy.html</string>
+    <!-- Link hospedado no GitHub Pages (atualizado automaticamente no build do GitHub Actions com o nome exato do repositório) -->
+    <string name="privacy_policy_url">https://crazybigthing.github.io/A-Melhor-Biblia/privacy-policy.html</string>
     <string name="privacy_policy_title">Política de Privacidade</string>
     <string name="privacy_policy_open_web">Abrir Política de Privacidade (Link Web)</string>
     <string name="privacy_policy_read_offline">Ler Política Completa Offline</string>
