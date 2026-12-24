@@ -19,12 +19,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.OfflinePin
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -34,17 +39,25 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.bible.DownloadProgress
 import com.example.data.local.BibleVersionEntity
 import com.example.data.prefs.UserPreferences
@@ -127,6 +140,10 @@ private fun VersionsAndAudioSettingsContent(
     onFontSizeChange: (Float) -> Unit,
     onTtsSpeedChange: (Float) -> Unit
 ) {
+    val uriHandler = LocalUriHandler.current
+    val privacyPolicyUrl = stringResource(id = R.string.privacy_policy_url)
+    var showOfflinePrivacyDialog by remember { mutableStateOf(false) }
+
     LazyColumn(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -341,6 +358,110 @@ private fun VersionsAndAudioSettingsContent(
                 }
             }
         }
+
+        // Google Play Console Privacy Policy Card
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.testTag("privacy_policy_card")
+            ) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Filled.PrivacyTip,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(id = R.string.privacy_policy_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                    Text(
+                        text = "A Melhor Bíblia funciona 100% offline e não coleta, vende ou compartilha dados pessoais. A internet é usada apenas sob demanda para baixar traduções públicas da Bíblia.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = { runCatching { uriHandler.openUri(privacyPolicyUrl) } },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("privacy_policy_web_link_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(id = R.string.privacy_policy_open_web))
+                    }
+                    OutlinedButton(
+                        onClick = { showOfflinePrivacyDialog = true },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("privacy_policy_offline_button")
+                    ) {
+                        Text(stringResource(id = R.string.privacy_policy_read_offline))
+                    }
+                }
+            }
+        }
+    }
+
+    if (showOfflinePrivacyDialog) {
+        AlertDialog(
+            onDismissRequest = { showOfflinePrivacyDialog = false },
+            title = { Text(stringResource(id = R.string.privacy_policy_title)) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "Aplicativo: A Melhor Bíblia\nConformidade: Google Play Console e LGPD (Lei nº 13.709/2018)",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "1. Coleta de Dados: Não coletamos, armazenamos em servidores externos, vendemos ou compartilhamos nenhum dado pessoal. Não há cadastro, login, rastreamento ou anúncios.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "2. Armazenamento Local: Seus favoritos, planos de leitura, progresso dos 70 quizzes, histórico de provas semanais, tema escolhido e traduções baixadas ficam salvos apenas no armazenamento interno do seu dispositivo.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "3. Uso de Internet: As permissões de rede são usadas somente quando você escolhe baixar versões adicionais da Bíblia. Todo o restante do aplicativo opera 100% offline.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "4. Áudio Offline: A leitura em voz alta usa o motor nativo Text-to-Speech do próprio Android sem envio de áudio para a nuvem.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = "5. Link oficial configurado:\n$privacyPolicyUrl",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { runCatching { uriHandler.openUri(privacyPolicyUrl) } }) {
+                    Text("Abrir no navegador")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showOfflinePrivacyDialog = false }) {
+                    Text("Fechar")
+                }
+            }
+        )
     }
 }
 
